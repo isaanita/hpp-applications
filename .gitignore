@@ -1,5 +1,12 @@
 # See https://www.dartlang.org/guides/libraries/private-files
 
+# macOS Finder metadata — jangan di-commit
+.DS_Store
+
+# Drift-generated files — digenerate ulang via `dart run build_runner build`
+*.g.dart
+
+
 # Files and directories created by pub
 .dart_tool/
 .packages

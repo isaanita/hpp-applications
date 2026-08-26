@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:hpp_applications/main.dart';
+import 'package:hpp_applications/app.dart';
+import 'package:hpp_applications/core/providers.dart';
+import 'package:hpp_applications/data/local/database/app_database.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('app boots to the Bahan Baku screen on an empty database',
+      (WidgetTester tester) async {
+    final db = AppDatabase.forTesting();
+    addTearDown(db.close);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const HppApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // AppBar seharusnya bertuliskan 'Bahan Baku'
+    expect(find.text('Bahan Baku'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Karena DB kosong, harusnya tampil pesan empty state
+    expect(
+      find.text('Belum ada bahan baku. Tambahkan lewat tombol +'),
+      findsOneWidget,
+    );
+
+    // FAB dengan icon + harusnya ada
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
+    // Unmount agar Drift timer tidak menyebabkan "pending timers" error
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 1));
   });
 }
+
