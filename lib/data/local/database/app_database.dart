@@ -7,10 +7,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'tables/ingredients_table.dart';
+import 'tables/bahan_baku_table.dart';
+import 'tables/overhead_table.dart';
+import 'tables/tenaga_kerja_table.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Ingredients])
+@DriftDatabase(tables: [Ingredients, BahanBaku, Overhead, TenagaKerja])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.connection);
 
@@ -38,10 +41,9 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.forTesting() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 4;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-      );
+  MigrationStrategy get migration =>
+      MigrationStrategy(onCreate: (m) => m.createAll());
 }
